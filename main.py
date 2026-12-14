@@ -1,4 +1,6 @@
 from fastapi import FastAPI
+from pydantic import BaseModel
+import sqlite3
 
 app = FastAPI()
 
@@ -9,3 +11,38 @@ async def root() :
 @app.get("/about")
 async def about() :
     return {"message": "Turn your study notes into a self-assessment quiz!"}
+
+# -------- ตีตารางในสมุด 3 column เลข หัว เนื้อ---------
+def connect():
+    return sqlite3.connect("notes.db")    # เปิดสมุด (ไม่มีก็สร้างใหม่)
+
+conn = connect()
+conn.execute("""
+    CREATE TABLE IF NOT EXISTS notes (
+        id INTEGER PRIMARY KEY,
+        title TEXT,
+        content TEXT
+    )
+""")
+conn.commit()
+conn.close()
+
+
+class Note(BaseModel) :
+    title : str
+    content : str
+
+@app.post("/notes")
+def add_note(note: Note):     # note -> แบบฟอร์มที่กรอกมาแล้ว เช็คกับ Note
+    conn = connect()
+    conn.execute("INSERT INTO notes (title, content) VALUES (?, ?)", (note.title, note.content))
+    conn.commit()             # ยืนยันการจด
+    conn.close()
+    return {"message": "Saved"}
+
+@app.get("/notes")
+def get_notes():
+    conn = connect()
+    rows = conn.execute("SELECT * FROM notes").fetchall()   # SELECT ทุกแถว
+    conn.close()
+    return rows
