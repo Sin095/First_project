@@ -1,4 +1,4 @@
-from fastapi import FastAPI
+from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel
 import sqlite3
 
@@ -46,3 +46,14 @@ def get_notes():
     rows = conn.execute("SELECT * FROM notes").fetchall()   # SELECT ทุกแถว
     conn.close()
     return rows
+
+@app.delete("/notes/{note_id}")
+def delete_note(note_id: int):      #ค่า {note_id} ในที่อยู่เว็บ จะถูกส่งเข้ามาเป็นตัวแปร note_id
+    conn = connect()
+    cursor = conn.execute("DELETE FROM notes WHERE id = ?", (note_id,))
+    conn.commit()
+    deleted = cursor.rowcount       # นับจำนวนแถวที่ถูกลบจริง
+    conn.close()
+    if deleted == 0:
+        raise HTTPException(status_code=404, detail="Note not found")
+    return {"message": "Deleted"}
