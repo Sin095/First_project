@@ -1,12 +1,13 @@
 from fastapi import FastAPI, HTTPException
-from pydantic import BaseModel
+from fastapi.responses import FileResponse
+from pydantic import BaseModel   # ตรวจว่าข้อมูลครบและถูกชนิดไหม
 import sqlite3
 
 app = FastAPI()
 
 @app.get("/")
-async def root() :
-    return {"message": "Hello!"}
+def root() :
+    return FileResponse("index.html")
 
 @app.get("/about")
 async def about() :
@@ -32,6 +33,7 @@ class Note(BaseModel) :
     title : str
     content : str
 
+# อ่านข้อมูล JSON ที่ client post มาแล้ว ตรวจว่ามีไหม
 @app.post("/notes")
 def add_note(note: Note):     # note -> แบบฟอร์มที่กรอกมาแล้ว เช็คกับ Note
     conn = connect()
@@ -45,12 +47,12 @@ def get_notes():
     conn = connect()
     rows = conn.execute("SELECT * FROM notes").fetchall()   # SELECT ทุกแถว
     conn.close()
-    return rows
+    return [{"id": r[0], "title": r[1], "content":r[2]} for r in rows]
 
 @app.delete("/notes/{note_id}")
-def delete_note(note_id: int):      #ค่า {note_id} ในที่อยู่เว็บ จะถูกส่งเข้ามาเป็นตัวแปร note_id
+def delete_note(note_id: int):      #ค่า {note_id} ในที่อยู่เว็บ จะถูกส่งเข้ามาเป็นตัวแปร note_id แล้วเอาเลขนี้ไปหาดูใน table เพื่อ DELETE
     conn = connect()
-    cursor = conn.execute("DELETE FROM notes WHERE id = ?", (note_id,))
+    cursor = conn.execute("DELETE FROM notes WHERE id = ?", (note_id,))   #ต้องส่งข้อมูลชุดให้ SQLite เลยอย่างน้อยต้องเป็น tuple
     conn.commit()
     deleted = cursor.rowcount       # นับจำนวนแถวที่ถูกลบจริง
     conn.close()

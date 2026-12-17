@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>Study Quiz</title>
+</head>
+<body>
+    <h>Study Quiz</h>
+    <ul id="note-list"></ul>
+
+    <script>
+        async function loadNotes() {
+            const response = await fetch("/notes");
+            const notes = await response.json();
+            const list = document.getElementById("note-list");
+            list.innerHTML = "";
+
+            for (const note of notes) {
+                const li = document.createElement("li");   // สร้างแท็ก <li> เปล่าๆไว้ใน li
+                li.textContent = note.title + ": " + note.content;
+                list.appendChild(li);                      // นำแท็ก <li> ที่เรียบร้อยไปแสดงบนหน้า web
+            }
+        }
+        loadNotes();     // รันทันทีเมื่อเปิดหน้า
+    </script>
+</body>
+</html>
