@@ -7,7 +7,7 @@ app = FastAPI()
 
 @app.get("/")
 def root() :
-    return FileResponse("index.html")
+    return FileResponse("index.html")    # ส่งไฟล์ index.html กับไปให้ browser อ่านเมื่อ browser ขอหน้า / จาก server
 
 @app.get("/about")
 async def about() :

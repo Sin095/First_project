@@ -9,16 +9,17 @@
     <ul id="note-list"></ul>
 
     <script>
-        async function loadNotes() {
-            const response = await fetch("/notes");
-            const notes = await response.json();
-            const list = document.getElementById("note-list");
-            list.innerHTML = "";
+        async function loadNotes() {                    // นิยาม loadNotes()
+            const response = await fetch("/notes");     // ส่งคำขอ GET ไปหา server -> "รอ" get_notes() ทำงาน -> ทุกคำสั่งมาเป็นข้อความตามนั้นดิบๆเข้า response ดั่งซองจดหมาย
+            const notes = await response.json();        // เปิดซองแล้วแปลงข้อความดิบเป็นภาษาที่ JavaScript ใช้ "รอ" เพราะใช้เวลาอ่าน
+            const list = document.getElementById("note-list");  // document(หน้าเว็บ) หาแท็กที่มี id="note-list" ซึ่งก็คือ <ul> ว่างๆที่เขียนไว้
+            list.innerHTML = "";                        // ล้างายการให้ว่าง เดี๋ยวเรียกใช้ฟังก์ชันนี้ซ้ำ
 
             for (const note of notes) {
-                const li = document.createElement("li");   // สร้างแท็ก <li> เปล่าๆไว้ใน li
+                const li = document.createElement("li");   // สร้างแท็ก <li> เปล่าๆไว้ใน li ใน ram
                 li.textContent = note.title + ": " + note.content;
-                list.appendChild(li);                      // นำแท็ก <li> ที่เรียบร้อยไปแสดงบนหน้า web
+                // อย่าใช้ innerHTML เพราะจะแปลง text ที่ post เข้ามาและรันเป็นภาษา html ไม่ใช่รูปแบบประโยคเฉยๆ อันตรายเพราะมันจะรันใน browser ของทุกคนที่เปิด
+                list.appendChild(li);                      // นำแท็ก <li> ที่เรียบร้อยไปแสดงต่อท้ายรายการบนหน้า web
             }
         }
         loadNotes();     // รันทันทีเมื่อเปิดหน้า
