@@ -5,22 +5,47 @@
     <title>Study Quiz</title>
 </head>
 <body>
-    <h>Study Quiz</h>
+    <h1>Study Quiz</h1>
+    <input id="title" placeholder="Title">        <!--ฟอร์มแปะคำว่าTitleไว้ด้วยสักหน่อย-->
+    <br>                                          <!--ขึ้นบรรทัดใหม่-->
+    <textarea id="content" placeholder="Paste your notes here"></textarea>
+    <br>
+    <button onclick="addNote()">Save</button>     <!--id ให้ JavaScript หาช่อง และกดปุ่มนี้เพื่อเรียก function addNote-->
     <ul id="note-list"></ul>
 
     <script>
-        async function loadNotes() {                    // นิยาม loadNotes()
-            const response = await fetch("/notes");     // ส่งคำขอ GET ไปหา server -> "รอ" get_notes() ทำงาน -> ทุกคำสั่งมาเป็นข้อความตามนั้นดิบๆเข้า response ดั่งซองจดหมาย
-            const notes = await response.json();        // เปิดซองแล้วแปลงข้อความดิบเป็นภาษาที่ JavaScript ใช้ "รอ" เพราะใช้เวลาอ่าน
+        async function loadNotes() {                    // นิยาม loadNotes() ให้ข้อมูลโผล่ในหน้า web
+            const response = await fetch("/notes");     
+            // ส่งคำขอ หรือคือ GET ไปหา server -> "รอ" get_notes() ทำงาน -> ทุกคำสั่งมาเป็นข้อความตามนั้นดิบๆเข้า response ดั่งซองจดหมาย
+            const notes = await response.json();        
+            // เปิดซองแล้วแปลงข้อความดิบเป็น JSON(list ของ object -> [{"id":1,"title":...}] )เพื่อให้เอาไปวนลูปได้ใน for ข้างล่าง ภาษาที่ JavaScript "รอ" เพราะใช้เวลาอ่าน
             const list = document.getElementById("note-list");  // document(หน้าเว็บ) หาแท็กที่มี id="note-list" ซึ่งก็คือ <ul> ว่างๆที่เขียนไว้
-            list.innerHTML = "";                        // ล้างายการให้ว่าง เดี๋ยวเรียกใช้ฟังก์ชันนี้ซ้ำ
+            list.innerHTML = "";                        // ล้างรายการให้ว่าง เดี๋ยวเรียกใช้ฟังก์ชันนี้ซ้ำ
 
             for (const note of notes) {
                 const li = document.createElement("li");   // สร้างแท็ก <li> เปล่าๆไว้ใน li ใน ram
                 li.textContent = note.title + ": " + note.content;
-                // อย่าใช้ innerHTML เพราะจะแปลง text ที่ post เข้ามาและรันเป็นภาษา html ไม่ใช่รูปแบบประโยคเฉยๆ อันตรายเพราะมันจะรันใน browser ของทุกคนที่เปิด
+                // อย่าใช้ innerHTML เพราะจะแปลง text ที่ post เข้ามาและรันเป็นภาษา html ไม่ใช่รูปแบบประโยคเฉยๆ อันตรายเพราะมันจะรันภาษา html ใน browser ของทุกคนที่เปิด
                 list.appendChild(li);                      // นำแท็ก <li> ที่เรียบร้อยไปแสดงต่อท้ายรายการบนหน้า web
             }
+        }
+        async function addNote() {                  // นิยาม addNote() สำหรับรับข้อมูลเข้ามาทางหน้าเว็บ
+            const title = document.getElementById("title").value;  //หาช่องที่ติดป้าย title เอา value ที่ผู้ใช้พิมพ์ในช่องนั้นมา
+            const content = document.getElementById("content").value;
+            // console.log(title, content);                   // พิมพ์ออกมาให้ดูเช็กใน console ได้
+
+            await fetch("/notes", {
+                method: "POST",         // บอกว่าส่งแบบไหนจะได้ไปต่อกับ POST เพราะค่าเริ่มต้นของ fetch จะเป็น GET
+                headers: { "Content-Type": "application/json" },  //บอกว่าส่งเป็น JSON ไม่งั้น fetch จะบอกว่าเป็นข้อความธรรมดาไปก่อน
+                // body ก็คือกล่อง {"title": ..., "content":...} ที่เคยลองพิมพ์ใน docs
+                body: JSON.stringify({ title: title, content: content})   
+                //แปลงของใน JavaScript เป็นข้อความ JSON เพื่อส่งผ่านเน็ต ตรงข้ามกับ response.json() เพราะส่งก้อนข้อมูลซึ่งอยู่ใน ram ตรงๆไม่ได้
+            });
+
+            // ล้างช่องกรอกข้อมูล
+            document.getElementById("title").value = "";
+            document.getElementById("content").value = "";
+            loadNotes();    //รีรายการหน่อยเพราะมีการเปลี่ยนแปลง
         }
         loadNotes();     // รันทันทีเมื่อเปิดหน้า
     </script>
