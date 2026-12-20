@@ -24,8 +24,12 @@
 
             for (const note of notes) {
                 const li = document.createElement("li");   // สร้างแท็ก <li> เปล่าๆไว้ใน li ใน ram
-                li.textContent = note.title + ": " + note.content;
+                li.textContent = note.title + ": " + note.content + " ";
                 // อย่าใช้ innerHTML เพราะจะแปลง text ที่ post เข้ามาและรันเป็นภาษา html ไม่ใช่รูปแบบประโยคเฉยๆ อันตรายเพราะมันจะรันภาษา html ใน browser ของทุกคนที่เปิด
+                const btn = document.createElement("button");  //สร้างปุ่มสำหรับจะลบ
+                btn.textContent = 'Delete';                    //เขียนไว้หน่อย
+                btn.onclick = () => deleteNote(note.id);       //function เล็กๆสำหรับถ้ากด ก็ทำสิ่งนั้น
+                li.appendChild(btn);
                 list.appendChild(li);                      // นำแท็ก <li> ที่เรียบร้อยไปแสดงต่อท้ายรายการบนหน้า web
             }
         }
@@ -46,6 +50,14 @@
             document.getElementById("title").value = "";
             document.getElementById("content").value = "";
             loadNotes();    //รีรายการหน่อยเพราะมีการเปลี่ยนแปลง
+        }
+        async function deleteNote(id) {           // นิยามฟังก์ชันปุ่มลบด้วยการ input id
+            // console.log("delete", id);   //เช็คสำหรับลองปุ่ม Delete เฉยๆ
+            await fetch("/notes/" + id, { method: "DELETE"});
+            if (!response.ok) {             // ถ้า status ไม่เป็น 2xx (404 หรือ 422) ให้ alert
+                alert("Error deleting note");
+            }
+            loadNotes();
         }
         loadNotes();     // รันทันทีเมื่อเปิดหน้า
     </script>
