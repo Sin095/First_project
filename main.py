@@ -2,6 +2,7 @@ from fastapi import FastAPI, HTTPException
 from fastapi.responses import FileResponse
 from pydantic import BaseModel   # ตรวจว่าข้อมูลครบและถูกชนิดไหม
 import sqlite3
+import os
 
 app = FastAPI()
 
@@ -13,10 +14,12 @@ def root() :
 async def about() :
     return {"message": "Turn your study notes into a self-assessment quiz!"}
 
-# -------- ตีตารางในสมุด 3 column เลข หัว เนื้อ---------
-def connect():
-    return sqlite3.connect("notes.db")    # เปิดสมุด (ไม่มีก็สร้างใหม่)
+DB_PATH = os.environ.get("NOTES_DB", "notes.db")        # ถ้ามีตัวแปร NOTES_DB ใช้ค่านั้น ไม่มีก็ใช้ notes.db
 
+def connect():
+    return sqlite3.connect(DB_PATH)    # เปิดสมุด (ไม่มีก็สร้างใหม่)
+
+# -------- ตีตารางในสมุด 3 column เลข หัว เนื้อ---------
 conn = connect()
 conn.execute("""
     CREATE TABLE IF NOT EXISTS notes (
@@ -29,7 +32,7 @@ conn.commit()
 conn.close()
 
 
-class Note(BaseModel) :
+class Note(BaseModel) :         # ใบฟอร์มที่ตรวจข้อมูล ไม่ครบจะได้ 422
     title : str
     content : str
 
