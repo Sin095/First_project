@@ -54,9 +54,9 @@
         async function deleteNote(id) {           // นิยามฟังก์ชันปุ่มลบด้วยการ input id
             // console.log("delete", id);   //เช็คสำหรับลองปุ่ม Delete เฉยๆ
             await fetch("/notes/" + id, { method: "DELETE"});
-            if (!response.ok) {             // ถ้า status ไม่เป็น 2xx (404 หรือ 422) ให้ alert
-                alert("Error deleting note");
-            }
+            // if (!response.ok) {             // ถ้า status ไม่เป็น 2xx (404 หรือ 422) ให้ alert
+            //     alert("Error deleting note");
+            // }
             loadNotes();
         }
         loadNotes();     // รันทันทีเมื่อเปิดหน้า

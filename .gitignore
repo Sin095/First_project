@@ -1,3 +1,5 @@
 .venv/
 __pycache__/
 notes.db
+test_notes.db
+.pytest_cache/
