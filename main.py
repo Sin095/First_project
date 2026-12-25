@@ -17,7 +17,7 @@ async def about() :
 DB_PATH = os.environ.get("NOTES_DB", "notes.db")        # ถ้ามีตัวแปร NOTES_DB ใช้ค่านั้น ไม่มีก็ใช้ notes.db (สำหรับ pytest)
 
 import psycopg
-DATABASE_URL = os.environ.get("DATABASE_URL")           # DATABASE_URL คือ enivironment variable
+DATABASE_URL = os.environ.get("DATABASE_URL")           # DATABASE_URL คือ enivironment variable ซึ่งเราไปสร้าง Key ชื่อนี้และต่อ Value เข้ากับ Internal URL ใน render แล้ว
 USE_PG = DATABASE_URL is not None                       # ถ้ามีก็ true ใช้ PostgreSQL แต่ถ้าไม่มีก็ใช้ SQLite
 
 # สำหรับทำให้ test รันได้ทั้ง SQLite และ PostgreSQL
@@ -26,7 +26,7 @@ ID_TYPE = "SERIAL" if USE_PG else "INTEGER"
 
 def connect():
     if USE_PG:
-        return psycopg.connect(DATABASE_URL)
+        return psycopg.connect(DATABASE_URL)            # โทรตาม Internal URL นั้น
     else :
         return sqlite3.connect(DB_PATH)    # เปิดสมุด (ไม่มีก็สร้างใหม่)
 
