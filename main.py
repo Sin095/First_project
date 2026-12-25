@@ -14,16 +14,27 @@ def root() :
 async def about() :
     return {"message": "Turn your study notes into a self-assessment quiz!"}
 
-DB_PATH = os.environ.get("NOTES_DB", "notes.db")        # ถ้ามีตัวแปร NOTES_DB ใช้ค่านั้น ไม่มีก็ใช้ notes.db
+DB_PATH = os.environ.get("NOTES_DB", "notes.db")        # ถ้ามีตัวแปร NOTES_DB ใช้ค่านั้น ไม่มีก็ใช้ notes.db (สำหรับ pytest)
+
+import psycopg
+DATABASE_URL = os.environ.get("DATABASE_URL")           # DATABASE_URL คือ enivironment variable
+USE_PG = DATABASE_URL is not None                       # ถ้ามีก็ true ใช้ PostgreSQL แต่ถ้าไม่มีก็ใช้ SQLite
+
+# สำหรับทำให้ test รันได้ทั้ง SQLite และ PostgreSQL
+PH = "%s" if USE_PG else "?"  # placeholder สำหรับ SQL query ถ้าใช้ PostgreSQL จะเป็น %s แต่ SQLite จะเป็น ?
+ID_TYPE = "SERIAL" if USE_PG else "INTEGER"  
 
 def connect():
-    return sqlite3.connect(DB_PATH)    # เปิดสมุด (ไม่มีก็สร้างใหม่)
+    if USE_PG:
+        return psycopg.connect(DATABASE_URL)
+    else :
+        return sqlite3.connect(DB_PATH)    # เปิดสมุด (ไม่มีก็สร้างใหม่)
 
 # -------- ตีตารางในสมุด 3 column เลข หัว เนื้อ---------
 conn = connect()
-conn.execute("""
+conn.execute(f"""
     CREATE TABLE IF NOT EXISTS notes (
-        id INTEGER PRIMARY KEY,
+        id {ID_TYPE} PRIMARY KEY,
         title TEXT,
         content TEXT
     )
@@ -40,7 +51,7 @@ class Note(BaseModel) :         # ใบฟอร์มที่ตรวจข�
 @app.post("/notes")
 def add_note(note: Note):     # note -> แบบฟอร์มที่กรอกมาแล้ว เช็คกับ Note
     conn = connect()
-    conn.execute("INSERT INTO notes (title, content) VALUES (?, ?)", (note.title, note.content))
+    conn.execute(f"INSERT INTO notes (title, content) VALUES ({PH}, {PH})", (note.title, note.content))
     conn.commit()             # ยืนยันการจด
     conn.close()
     return {"message": "Saved"}
@@ -48,14 +59,14 @@ def add_note(note: Note):     # note -> แบบฟอร์มที่กร�
 @app.get("/notes")
 def get_notes():
     conn = connect()
-    rows = conn.execute("SELECT * FROM notes").fetchall()   # SELECT ทุกแถว
+    rows = conn.execute("SELECT * FROM notes ORDER BY id").fetchall()   # SELECT ทุกแถว
     conn.close()
     return [{"id": r[0], "title": r[1], "content":r[2]} for r in rows]
 
 @app.delete("/notes/{note_id}")
 def delete_note(note_id: int):      #ค่า {note_id} ในที่อยู่เว็บ จะถูกส่งเข้ามาเป็นตัวแปร note_id แล้วเอาเลขนี้ไปหาดูใน table เพื่อ DELETE
     conn = connect()
-    cursor = conn.execute("DELETE FROM notes WHERE id = ?", (note_id,))   #ต้องส่งข้อมูลชุดให้ SQLite เลยอย่างน้อยต้องเป็น tuple
+    cursor = conn.execute(f"DELETE FROM notes WHERE id = {PH}", (note_id,))   #ต้องส่งข้อมูลชุดให้ SQLite เลยอย่างน้อยต้องเป็น tuple
     conn.commit()
     deleted = cursor.rowcount       # นับจำนวนแถวที่ถูกลบจริง
     conn.close()

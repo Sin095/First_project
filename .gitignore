@@ -3,3 +3,4 @@ __pycache__/
 notes.db
 test_notes.db
 .pytest_cache/
+try_pg.py
