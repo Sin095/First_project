@@ -5,6 +5,9 @@ os.environ["NOTES_DB"] = "test_notes.db"    # ตั้งค่า environment 
 # ต้องตั้งก่อน from main import app เพราะ main.py อ่านค่านี้ตอนถูก import
 
 from fastapi.testclient import TestClient
+
+os.environ.pop("DATABASE_URL", None) # ลบคีย์ออกจากพจนานุกรม ถ้าไม่มีคีย์ก็ไม่ต้อง error
+
 from main import app
 # ลอง test ระบบดูอย่างไวว่าผลตรงตามที่คาดไหมด้วย pytest
 
