@@ -19,10 +19,10 @@ def make_quiz(note : str) -> Quiz :
         The question does not need to include every single detail from the summary, but it should focus on the most important concepts and ideas. \
         You can even ask simple question. Doesn't have to include every topic.  But has to relate to the concepts. 
         And is make sense to link to the concepts in the summary. \
-        The question does not need to contain the words 'Class', 'Object', 'Attributes', 'Methods', and 'Encapsulation' in the question, but it should be clear that the question is related to these concepts. \
+        The question does not need to contain the topic words in the question, but it should be clear that the question is related to these concepts. \
         Do not include A, B, or similar labels(such as 1, 2, or ก, ข) before the options, and do not refer to them in the explanation. 
         Noted that if there are the specific names, it will still be in English for easy to identify. \
-        Again, please make sure the correct answer is RANDOMLY PLACED."""
+        And please make sure that there is only one correct answer."""
     
     interaction = client.interactions.create(
         model = "gemini-3.5-flash-lite",
