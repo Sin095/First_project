@@ -3,6 +3,7 @@ from fastapi.responses import FileResponse
 from pydantic import BaseModel   # ตรวจว่าข้อมูลครบและถูกชนิดไหม
 import sqlite3
 import os
+from quiz import make_quiz
 
 app = FastAPI()
 
@@ -70,6 +71,22 @@ def delete_note(note_id: int):      #ค่า {note_id} ในที่อย�
     conn.commit()
     deleted = cursor.rowcount       # นับจำนวนแถวที่ถูกลบจริง
     conn.close()
-    if deleted == 0:
+    if deleted == 0 :
         raise HTTPException(status_code=404, detail="Note not found")
     return {"message": "Deleted"}
+
+@app.post("/notes/{note_id}/quiz")
+def create_quiz(note_id : int) :
+    conn = connect()
+    row = conn.execute(f"SELECT content FROM notes WHERE id = {PH}", (note_id,)).fetchone()  # เลือกแถวเดียวที่มี id ตรงกับ note_id เอามาแค่ column content น่ะนะ
+    conn.close()
+    if row is None :
+        raise HTTPException(status_code=404, detail="Note not found")
+    try :
+        return make_quiz(row[0])
+    except Exception as e :             # ทำไว้ในกรณี 503 ที่เราเจอ
+        print("AI error:", e)           # ไว้ดูใน terminal หรือ logs
+        raise HTTPException(status_code=503, detail="AI is busy, please try again")
+
+# สำคัญ ทำไมไม่ให้หน้าเว็บ JavaScript เรียก Gemini ตรงๆ? เพราะโค้ดหน้าเว็บทุกคนเปิดดูได้ ถ้าใส่ API Key ไว้ก็เสร็จเลย
+# Pipeline จึงเป็น Browser -> server เรา(มี key) -> Gemini
