@@ -11,7 +11,8 @@
     <textarea id="content" placeholder="Paste your notes here"></textarea>
     <br>
     <button onclick="addNote()">Save</button>     <!--id ให้ JavaScript หาช่อง และกดปุ่มนี้เพื่อเรียก function addNote-->
-    <ul id="note-list"></ul>
+    <ul id="note-list"></ul>                      <!--พื้นที่แสดงสรุปต่างๆ-->
+    <div id="quiz"></div>                         <!--เพิ่มพื้นที่แสดงคำถาม-->
 
     <script>
         async function loadNotes() {                    // นิยาม loadNotes() ให้ข้อมูลโผล่ในหน้า web
@@ -26,10 +27,14 @@
                 const li = document.createElement("li");   // สร้างแท็ก <li> เปล่าๆไว้ใน li ใน ram
                 li.textContent = note.title + ": " + note.content + " ";
                 // อย่าใช้ innerHTML เพราะจะแปลง text ที่ post เข้ามาและรันเป็นภาษา html ไม่ใช่รูปแบบประโยคเฉยๆ อันตรายเพราะมันจะรันภาษา html ใน browser ของทุกคนที่เปิด
-                const btn = document.createElement("button");  //สร้างปุ่มสำหรับจะลบ
-                btn.textContent = 'Delete';                    //เขียนไว้หน่อย
-                btn.onclick = () => deleteNote(note.id);       //function เล็กๆสำหรับถ้ากด ก็ทำสิ่งนั้น
-                li.appendChild(btn);
+                const del_btn = document.createElement("button");  //สร้างปุ่มสำหรับจะลบ
+                del_btn.textContent = 'Delete';                    //เขียนไว้หน่อย
+                del_btn.onclick = () => deleteNote(note.id);       //function เล็กๆสำหรับถ้ากด ก็ทำสิ่งนั้น
+                li.appendChild(del_btn);
+                const quiz_btn = document.createElement("button"); // ของปุ่มสร้างคำถาม
+                quiz_btn.textContent = 'Quiz';
+                quiz_btn.onclick = () => makeQuiz(note.id);
+                li.appendChild(quiz_btn);
                 list.appendChild(li);                      // นำแท็ก <li> ที่เรียบร้อยไปแสดงต่อท้ายรายการบนหน้า web
             }
         }
@@ -58,6 +63,42 @@
             //     alert("Error deleting note");
             // }
             loadNotes();
+        }
+        async function makeQuiz(id) {             // นิยามฟังก์ชันปุ่มสร้างคำถามด้วยการ input id เหมือน delete
+            const box = document.getElementById("quiz");
+            box.textContent = "Generating...";
+
+            const response = await fetch("/notes/" + id + "/quiz", { method: "POST"});  //ขอให้ server ส่งคำถามมา. "รอ"
+            // และแน่นอนว่าที่ server ส่งมาจะเป็น text อยู่
+            if (!response.ok) {                   // กรณี 404 ให้จบ function เลย
+                box.textContent = "Failed. Try again."
+                return;
+            }
+            const quiz = await response.json(); //แปลง text เป็น JSON
+
+            box.textContent = "";               // พื่้นที่ใส่คำถาม
+            const q = document.createElement("p")
+            q.textContent = quiz.question;
+            box.appendChild(q);
+
+            const result = document.createElement("p");     // ที่แสดงผลหลังกดตอบ
+
+            quiz.choices.forEach((choice, i) => {          // สร้างปุ่มกดของแต่ละตัวเลือก i คือลำดับ
+                const btn = document.createElement("button");
+                btn.textContent = choice ;
+                btn.onclick = () => {
+                    if (i === quiz.answer_index) {
+                        result.textContent = "Correct!"
+                    } else {
+                        result.textContent = "Incorrect. The correct answer is : " + quiz.choices[quiz.answer_index];
+                    }
+                    result.textContent += " " + quiz.explanation;
+                };
+                box.appendChild(btn);
+                box.appendChild(document.createElement("br"));  // ขึ้นบรรทัดใหม่หลังปุ่มแต่ละตัวเลือก
+            });
+
+            box.appendChild(result);
         }
         loadNotes();     // รันทันทีเมื่อเปิดหน้า
     </script>

@@ -18,3 +18,6 @@ Please ask me one complex question for checking understanding based on this summ
 
 ![alt text](image-3.png)
 มีคำเพี้ยน"แปลin" กับ "แปลen" (แปลน) เป็นความผิดพลาดของ model เอง 
+
+ตัวอย่างที่ AI พลาดเอง
+![alt text](image-4.png)
